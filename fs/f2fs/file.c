@@ -1703,29 +1703,15 @@ static int expand_inode_data(struct inode *inode, loff_t offset,
 		sec_len = roundup(map.m_len, sec_blks);
 		map.m_len = sec_blks;
 next_alloc:
-		f2fs_down_write(&sbi->pin_sem);
-
-		if (unlikely(is_sbi_flag_set(sbi, SBI_CP_DISABLED))) {
-			if (has_not_enough_free_secs(sbi, 0, 0)) {
-				f2fs_up_write(&sbi->pin_sem);
-				err = -ENOSPC;
-				f2fs_warn(sbi,
-					"ino:%lu, start:%lu, end:%lu, need to trigger GC to "
-					"reclaim enough free segment when checkpoint is enabled",
-					inode->i_ino, pg_start, pg_end);
-				goto out_err;
-			}
-		}
-
 		if (has_not_enough_free_secs(sbi, 0,
 			GET_SEC_FROM_SEG(sbi, overprovision_segments(sbi)))) {
 			f2fs_down_write(&sbi->gc_lock);
 			err = f2fs_gc(sbi, true, false, false, NULL_SEGNO);
-			if (err && err != -ENODATA && err != -EAGAIN) {
-				f2fs_up_write(&sbi->pin_sem);
+			if (err && err != -ENODATA && err != -EAGAIN)
 				goto out_err;
-			}
 		}
+
+		f2fs_down_write(&sbi->pin_sem);
 
 		f2fs_lock_op(sbi);
 		f2fs_allocate_new_section(sbi, CURSEG_COLD_DATA_PINNED, false);
@@ -1878,8 +1864,7 @@ static int f2fs_file_flush(struct file *file, fl_owner_t id)
 	 * before dropping file lock, it needs to do in ->flush.
 	 */
 	if (f2fs_is_atomic_file(inode) &&
-			F2FS_I(inode)->inmem_task == current &&
-			(current->flags & PF_EXITING))
+			F2FS_I(inode)->inmem_task == current)
 		f2fs_drop_inmem_pages(inode);
 	return 0;
 }
