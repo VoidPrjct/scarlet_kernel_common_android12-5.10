@@ -49,6 +49,13 @@ config DEVFREQ_GOV_PERFORMANCE
 	  the DEVFREQ framework returns the highest frequency available
 	  at any time.
 
+config DEVFREQ_GOV_SCARLET
+	tristate "Scarlet"
+	help
+	  Sets the frequency at the maximum available frequency.
+	  Same as the performance governor, but selectable by the
+	  name 'scarlet'.
+
 config DEVFREQ_GOV_POWERSAVE
 	tristate "Powersave"
 	help

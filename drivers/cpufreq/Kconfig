@@ -133,6 +133,16 @@ config CPU_FREQ_GOV_PERFORMANCE
 	  To compile this driver as a module, choose M here: the
 	  module will be called cpufreq_performance.
 
+config CPU_FREQ_GOV_SCARLET
+	tristate "'scarlet' governor"
+	help
+	  This cpufreq governor pins both the minimum and the maximum
+	  frequency of a policy to the highest frequency the policy
+	  limits (user max, thermal) currently allow.
+
+	  To compile this driver as a module, choose M here: the
+	  module will be called cpufreq_scarlet.
+
 	  If in doubt, say Y.
 
 config CPU_FREQ_GOV_POWERSAVE
