@@ -15,6 +15,15 @@ config MQ_IOSCHED_DEADLINE_CGROUP
        depends on MQ_IOSCHED_DEADLINE
        depends on BLK_CGROUP
 
+config MQ_IOSCHED_SCARLET
+	tristate "Scarlet I/O scheduler"
+	default y
+	help
+	  Scarlet is a hybrid of mq-deadline and Kyber. Requests are ordered
+	  with deadline style FIFO and sector sorted queues, and async
+	  request allocation is throttled by a limit that self tunes from
+	  measured read latency, so background writeback does not hurt reads.
+
 config MQ_IOSCHED_KYBER
 	tristate "Kyber I/O scheduler"
 	default y

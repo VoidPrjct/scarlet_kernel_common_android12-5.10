@@ -630,18 +630,24 @@ static inline bool elv_support_iosched(struct request_queue *q)
 }
 
 /*
- * For single queue devices, default to using mq-deadline. If we have multiple
- * queues or mq-deadline is not available, default to "none".
+ * For single queue devices, default to scarlet, falling back to adios. If we
+ * have multiple queues or neither is available, default to "none".
  */
 static struct elevator_type *elevator_get_default(struct request_queue *q)
 {
+	struct elevator_type *e;
+
 	if (q->tag_set && q->tag_set->flags & BLK_MQ_F_NO_SCHED_BY_DEFAULT)
 		return NULL;
 
 	if (q->nr_hw_queues != 1)
 		return NULL;
 
-	return elevator_get(q, "adios", false);
+	e = elevator_get(q, "scarlet", false);
+	if (!e)
+		e = elevator_get(q, "adios", false);
+
+	return e;
 }
 
 /*
