@@ -176,6 +176,7 @@ enum tcp_fastopen_client_fail {
  * in the last round of packets sent. The state is driven by the ACK
  * information and timer events.
  */
+#define TCPI_OPT_ECN_LOW	128 /* Low-latency ECN configured at init */
 enum tcp_ca_state {
 	/*
 	 * Nothing bad has been observed recently.
